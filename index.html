@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d4a2b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="妈妈麻将馆" />
+  <title>妈妈的麻将馆 · 单机无广告</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- Portrait Orientation Helper -->
+  <div id="portrait-overlay" class="portrait-overlay" aria-live="polite">
+    <div class="portrait-card">
+      <div class="rotate-icon">📱↻</div>
+      <h2>请把手机横过来玩</h2>
+      <p>横屏牌面更大、字更清楚，打牌不累眼</p>
+      <button id="btn-force-landscape" class="btn-gold">一键全屏横屏</button>
+    </div>
+  </div>
+
+  <!-- Home Lobby Screen -->
+  <div id="screen-lobby" class="screen screen-lobby active">
+    <div class="lobby-container">
+      <header class="lobby-header">
+        <div class="lobby-title-wrap">
+          <div class="lobby-logo-tile">中</div>
+          <div>
+            <h1>妈妈的麻将馆</h1>
+            <p class="lobby-subtitle">纯单机 · 零广告 · 护眼大牌面</p>
+          </div>
+        </div>
+        <div class="lobby-stats-pill">
+          <span>当前积分：<strong id="lobby-score">100</strong></span>
+          <span class="divider">|</span>
+          <span>胜局：<strong id="lobby-wins">0</strong>/<span id="lobby-rounds">0</span></span>
+          <button id="btn-lobby-settings" class="btn-icon-pill" title="设置">⚙ 设置</button>
+        </div>
+      </header>
+
+      <main class="lobby-modes">
+        <!-- Mode 1: Guangdong Mahjong -->
+        <section class="mode-card mode-card-primary">
+          <div class="mode-badge">已就绪</div>
+          <div class="mode-head">
+            <h2>广东麻将</h2>
+            <p class="mode-desc">推倒胡 · 不可吃 · 不能点炮 · 齐头马按座位算</p>
+          </div>
+          <div class="mode-quick-options">
+            <label class="toggle-chip">
+              <input type="checkbox" id="quick-wild-toggle" checked />
+              <span>红中赖子（四红中直胡）</span>
+            </label>
+            <div class="segmented-chip" role="group" aria-label="AI 难度">
+              <button type="button" class="seg-btn active" data-diff="easy">轻松娱乐</button>
+              <button type="button" class="seg-btn" data-diff="standard">标准切磋</button>
+            </div>
+          </div>
+          <div class="mode-actions">
+            <button id="btn-start-gd" class="btn-gold btn-large">开始打广东麻将</button>
+            <button id="btn-resume-gd" class="btn-outline hidden">继续上次牌局</button>
+          </div>
+        </section>
+
+        <!-- Mode 2: Hubei Ka Wu Xing (Phase 2 preview) -->
+        <section class="mode-card mode-card-upcoming">
+          <div class="mode-badge badge-muted">第二版上线</div>
+          <div class="mode-head">
+            <h2>湖北卡五星</h2>
+            <p class="mode-desc">3人84张（筒条+中发白）· 亮倒翻倍 · 卡五星加番</p>
+          </div>
+          <p class="upcoming-note">先把广东麻将手感调到最顺手，下一版马上加入湖北卡五星！</p>
+          <div class="mode-actions">
+            <button class="btn-muted" disabled>敬请期待</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Game Table Screen -->
+  <div id="screen-table" class="screen screen-table">
+    <div class="table-felt">
+      <!-- Top HUD -->
+      <header class="hud-bar">
+        <div class="hud-left">
+          <button id="btn-back-lobby" class="hud-btn">‹ 大厅</button>
+          <span id="hud-mode-tag" class="hud-tag">广东 · 红中赖子</span>
+          <span id="hud-diff-tag" class="hud-tag hud-tag-soft">轻松模式</span>
+        </div>
+        <div class="hud-center">
+          <span class="wall-pill">余牌 <strong id="hud-wall-count">83</strong> 张</span>
+          <span id="hud-qitou-hint" class="wall-hint">余单张→齐头抓3马</span>
+        </div>
+        <div class="hud-right">
+          <button id="btn-fullscreen" class="hud-btn" title="全屏">⛶</button>
+          <button id="btn-rules" class="hud-btn">规则</button>
+          <button id="btn-settings" class="hud-btn">设置</button>
+        </div>
+      </header>
+
+      <!-- Main Table Grid -->
+      <div class="table-grid">
+        <!-- Top Player (Seat 2: 对家) -->
+        <div class="seat seat-top" data-seat="2">
+          <div class="player-badge">
+            <span class="dealer-mark hidden" id="dealer-2">庄</span>
+            <span class="player-name" id="name-2">王姨</span>
+            <span class="player-score" id="score-2">100</span>
+            <span class="horse-tag" id="horse-tag-2">3/7/西/白</span>
+          </div>
+          <div class="opponent-hand-row">
+            <div class="melds-row" id="melds-2"></div>
+            <div class="hand-backs hand-backs-top" id="hand-2"></div>
+          </div>
+        </div>
+
+        <!-- Left Player (Seat 3: 上家) -->
+        <div class="seat seat-left" data-seat="3">
+          <div class="player-badge">
+            <span class="dealer-mark hidden" id="dealer-3">庄</span>
+            <span class="player-name" id="name-3">陈伯</span>
+            <span class="player-score" id="score-3">100</span>
+            <span class="horse-tag" id="horse-tag-3">4/8/北</span>
+          </div>
+          <div class="melds-col" id="melds-3"></div>
+          <div class="hand-count-pill" id="hand-3">13张</div>
+        </div>
+
+        <!-- Center Play Area: Discard Rivers + Compass -->
+        <div class="table-center">
+          <div class="river river-top" id="river-2"></div>
+          <div class="center-middle-row">
+            <div class="river river-left" id="river-3"></div>
+            <div class="center-compass">
+              <div class="compass-dir dir-top" id="turn-2">对</div>
+              <div class="compass-mid">
+                <div class="compass-dir dir-left" id="turn-3">上</div>
+                <div class="compass-core">
+                  <div class="compass-round" id="compass-round">第1局</div>
+                  <div class="compass-wall" id="compass-wall">83</div>
+                </div>
+                <div class="compass-dir dir-right" id="turn-1">下</div>
+              </div>
+              <div class="compass-dir dir-bottom" id="turn-0">我</div>
+            </div>
+            <div class="river river-right" id="river-1"></div>
+          </div>
+          <div class="river river-bottom" id="river-0"></div>
+        </div>
+
+        <!-- Right Player (Seat 1: 下家) -->
+        <div class="seat seat-right" data-seat="1">
+          <div class="player-badge">
+            <span class="dealer-mark hidden" id="dealer-1">庄</span>
+            <span class="player-name" id="name-1">李叔</span>
+            <span class="player-score" id="score-1">100</span>
+            <span class="horse-tag" id="horse-tag-1">2/6/南/发</span>
+          </div>
+          <div class="melds-col" id="melds-1"></div>
+          <div class="hand-count-pill" id="hand-1">13张</div>
+        </div>
+
+        <!-- Bottom Player (Seat 0: 妈妈) -->
+        <div class="seat seat-bottom" data-seat="0">
+          <!-- Floating Ting Hint & Action Buttons Bar -->
+          <div class="bottom-overlay-bar">
+            <div id="ting-banner" class="ting-banner hidden">
+              <span class="ting-label">听牌：</span>
+              <div id="ting-tiles-list" class="ting-tiles-list"></div>
+            </div>
+            <div id="action-bar" class="action-bar hidden"></div>
+          </div>
+
+          <div class="mom-info-strip">
+            <div class="player-badge player-badge-mom">
+              <span class="dealer-mark hidden" id="dealer-0">庄</span>
+              <span class="player-name">妈妈</span>
+              <span class="player-score" id="score-0">100</span>
+              <span class="horse-tag" id="horse-tag-0">马位：1/5/9/东/中</span>
+            </div>
+            <div id="turn-prompt" class="turn-prompt">请出牌（点击选牌，再点或上滑打出）</div>
+          </div>
+
+          <div class="mom-hand-area">
+            <div class="melds-row melds-row-mom" id="melds-0"></div>
+            <div class="mom-hand" id="hand-0"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Big Action Toast (碰 / 杠 / 自摸 / 流局) -->
+      <div id="action-toast" class="action-toast hidden"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="modal-settings"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>游戏设置</h3>
+        <button class="btn-close" data-close="modal-settings">✕</button>
+      </div>
+      <div class="modal-body settings-list">
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">红中赖子</div>
+            <div class="setting-sub">开启后红中可当任意牌，四个红中直接胡（下局生效）</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="set-wild" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">对手难度</div>
+            <div class="setting-sub">轻松模式对手更温和，起手牌运也更好</div>
+          </div>
+          <select id="set-difficulty" class="select-input">
+            <option value="easy">轻松娱乐</option>
+            <option value="standard">标准切磋</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">抓马方式</div>
+            <div class="setting-sub">齐头马：余单张抓3匹，牌墙齐抓2匹</div>
+          </div>
+          <select id="set-horse-mode" class="select-input">
+            <option value="qitou">齐头马 (2~3匹)</option>
+            <option value="2">固定 2 匹马</option>
+            <option value="4">固定 4 匹马</option>
+            <option value="6">固定 6 匹马</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">听牌提示</div>
+            <div class="setting-sub">选牌或听牌时，提示能胡哪些牌及剩余张数</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="set-ting-hint" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">落牌音效</div>
+            <div class="setting-sub">清脆的麻将碰击与胡牌音效</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="set-sfx" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">语音播报</div>
+            <div class="setting-sub">出牌、碰、杠、自摸清晰语音提示</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="set-voice" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">重置战绩积分</div>
+            <div class="setting-sub">将所有人的积分恢复为 100 分</div>
+          </div>
+          <button id="btn-reset-score" class="btn-danger-sm">重置积分</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-gold" data-close="modal-settings">保存并关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="modal-rules" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="modal-rules"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>广东麻将规则说明</h3>
+        <button class="btn-close" data-close="modal-rules">✕</button>
+      </div>
+      <div class="modal-body rules-body">
+        <ul>
+          <li><strong>基本玩法</strong>：136 张牌，<strong>不能吃牌</strong>，可以碰、明杠、暗杠、补杠。</li>
+          <li><strong>胡牌方式</strong>：<strong>不能点炮</strong>，只支持自摸（含抢杠胡）。开启红中赖子时，手握 <strong>4 个红中</strong> 可直接胡牌；无红中胡牌翻倍。</li>
+          <li><strong>齐头马规则</strong>：胡牌后看剩余牌墙——余<strong>单数</strong>张时抓 <strong>3 匹马</strong>，余<strong>双数</strong>张时抓 <strong>2 匹马</strong>，正好把上下两层牌墙凑齐。</li>
+          <li><strong>按座位算马（B方案）</strong>：谁胡牌下局谁坐庄。以本局庄家为基准：
+            <div class="horse-rule-grid">
+              <span><strong>庄家位</strong>：1、5、9、东、中</span>
+              <span><strong>下家位</strong>：2、6、南、发</span>
+              <span><strong>对家位</strong>：3、7、西、白</span>
+              <span><strong>上家位</strong>：4、8、北</span>
+            </div>
+            胡牌人对应自己座位的牌即算<strong>中马</strong>，每中 1 匹马额外加 1 份胡牌分！
+          </li>
+          <li><strong>出牌防误触</strong>：点一下牌会升起放大（同时显示听牌提示），再点一下或<strong>往上轻轻一滑</strong>即可打出。</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-gold" data-close="modal-rules">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settlement & Horse Reveal Modal -->
+  <div id="modal-settlement" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-settlement">
+      <div class="modal-header">
+        <h3 id="settle-title">本局结算</h3>
+        <span id="settle-next-dealer" class="next-dealer-pill">下局庄家：妈妈</span>
+      </div>
+      <div class="modal-body settle-body">
+        <div id="settle-patterns" class="settle-patterns"></div>
+        <div id="settle-winning-hand" class="settle-winning-hand"></div>
+
+        <!-- Qitouma Horse Reveal Box -->
+        <div id="settle-horse-box" class="settle-horse-box">
+          <div class="horse-box-header">
+            <span id="horse-explain-text">齐头马抓牌</span>
+            <span id="horse-target-text" class="horse-target-pill">中马位</span>
+          </div>
+          <div id="horse-cards-row" class="horse-cards-row"></div>
+        </div>
+
+        <div id="settle-scores" class="settle-scores-grid"></div>
+      </div>
+      <div class="modal-footer settle-footer">
+        <button id="btn-settle-lobby" class="btn-outline-dark">回大厅</button>
+        <button id="btn-next-round" class="btn-gold btn-large">再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

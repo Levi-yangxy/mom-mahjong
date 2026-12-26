@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>广东麻将引擎自测</title>
+  <style>
+    body { font-family: monospace; background: #111; color: #eee; padding: 16px; }
+    .pass { color: #51cf66; }
+    .fail { color: #ff6b6b; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>Guangdong Mahjong Engine Self-Test</h2>
+  <pre id="out">Running...</pre>
+  <script type="module">
+    import {
+      TILE_DONG, TILE_NAN, TILE_XI, TILE_BEI, TILE_ZHONG, TILE_FA, TILE_BAI, createFullDeck,
+    } from '../js/tiles.js';
+    import {
+      evaluateHu, getWaitingTiles, getHorseDrawCount, getHorseTargetOffset, evaluateHorses, chooseAiDiscard,
+    } from '../js/guangdong-engine.js';
+
+    const toTiles = (types) => types.map((type, id) => ({ id, type }));
+    const results = [];
+    function check(name, cond) {
+      results.push({ name, ok: Boolean(cond) });
+    }
+
+    check('Deck has 136 tiles', createFullDeck().length === 136);
+
+    const stdHand = toTiles([0,1,2, 12,13,14, 24,25,26, TILE_DONG,TILE_DONG,TILE_DONG, 4,4]);
+    check('Standard Hu without wildcards', evaluateHu(stdHand, [], { useHongzhongWild: false }).canHu === true);
+
+    const wildHand = toTiles([0,1,TILE_ZHONG, 12,13,14, 24,25,26, TILE_DONG,TILE_DONG,TILE_DONG, 4,TILE_ZHONG]);
+    check('Hu with 2 Hongzhong wildcards', evaluateHu(wildHand, [], { useHongzhongWild: true }).canHu === true);
+
+    const fourZhong = toTiles([0,3,7,10,14,19,22,26,TILE_DONG,TILE_NAN,TILE_ZHONG,TILE_ZHONG,TILE_ZHONG,TILE_ZHONG]);
+    const fourRes = evaluateHu(fourZhong, [], { useHongzhongWild: true });
+    check('Four Hongzhong instant Hu (wild ON)', fourRes.canHu === true && fourRes.isFourHongzhong === true);
+    check('Four Hongzhong NOT Hu (wild OFF)', evaluateHu(fourZhong, [], { useHongzhongWild: false }).canHu === false);
+
+    const sevenPairs = toTiles([0,0, 2,2, 9,9, 11,11, 18,18, 20,20, 25,TILE_ZHONG]);
+    const spRes = evaluateHu(sevenPairs, [], { useHongzhongWild: true });
+    check('Seven Pairs with wildcard', spRes.canHu === true && spRes.patterns.some(p => p.name === '七小对'));
+
+    const tingHand = toTiles([0,1,2, 12,13,14, 24,25,26, TILE_DONG,TILE_DONG,TILE_DONG, 4]);
+    const waits = getWaitingTiles(tingHand, [], { useHongzhongWild: true });
+    check('Ting waits include 5 Wan and Hongzhong', waits.includes(4) && waits.includes(TILE_ZHONG));
+
+    check('Qitouma odd wall -> 3 horses', getHorseDrawCount(41, 'qitou') === 3);
+    check('Qitouma even wall -> 2 horses', getHorseDrawCount(40, 'qitou') === 2);
+
+    check('Seat B-plan offsets',
+      getHorseTargetOffset(0) === 0 && getHorseTargetOffset(4) === 0 && getHorseTargetOffset(TILE_ZHONG) === 0 &&
+      getHorseTargetOffset(1) === 1 && getHorseTargetOffset(TILE_FA) === 1 &&
+      getHorseTargetOffset(2) === 2 && getHorseTargetOffset(TILE_BAI) === 2 &&
+      getHorseTargetOffset(3) === 3 && getHorseTargetOffset(TILE_BEI) === 3
+    );
+
+    const horseEval = evaluateHorses(toTiles([1, 4, TILE_FA]), 3, 2);
+    check('Seat B-plan winner=下家 hits 2万 & 发财 (2/3)', horseEval.winnerOffset === 1 && horseEval.hitCount === 2);
+
+    const aiHand = toTiles([TILE_ZHONG, TILE_ZHONG, 0, 5, 11, 16, 20, 26, TILE_BEI, TILE_XI, 2, 7, 13, 22]);
+    let keptZhong = true;
+    for (let i = 0; i < 10; i++) {
+      if (aiHand[chooseAiDiscard(aiHand, [], { useHongzhongWild: true, difficulty: 'standard' })].type === TILE_ZHONG) {
+        keptZhong = false;
+      }
+    }
+    check('AI never discards Hongzhong wildcard', keptZhong);
+
+    const passed = results.filter(r => r.ok).length;
+    const out = document.getElementById('out');
+    out.innerHTML = results.map(r =>
+      `<span class="${r.ok ? 'pass' : 'fail'}">${r.ok ? 'PASS' : 'FAIL'}</span> ${r.name}`
+    ).join('\n') + `\n\nTOTAL: ${passed}/${results.length} PASSED`;
+  </script>
+</body>
+</html>

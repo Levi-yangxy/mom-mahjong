@@ -1,0 +1,28 @@
+{
+  "name": "妈妈的麻将馆",
+  "short_name": "妈妈麻将",
+  "description": "纯单机无广告广东麻将，专为妈妈打造的大字横屏麻将馆",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0d4a2b",
+  "theme_color": "#0d4a2b",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
